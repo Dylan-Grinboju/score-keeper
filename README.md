@@ -5,6 +5,7 @@ A two-player score keeper for your phone. The screen is split down the middle, o
 ## Using it
 
 - **Tap a side** to give that player a point. **−** takes one away.
+- A point gained ticks; a point taken away makes a lower tock.
 - **Tap a name** to rename the player.
 - The buttons in the middle: **undo**, **swap sides** (players keep their color), **reset** (tap it twice), and **full screen** (where the browser allows it).
 - Scores are saved on the device, so a reload or a closed tab doesn't lose the game.
@@ -38,7 +39,7 @@ Any static host works (GitHub Pages, Netlify, Cloudflare Pages, …). Every path
 | --- | --- |
 | `index.html` | Markup |
 | `style.css` | Layout, including the quarter turn in portrait |
-| `app.js` | Scores, undo, saving, tap handling, full screen, keep-awake |
+| `app.js` | Scores, undo, saving, tap handling, sounds, full screen, keep-awake |
 | `sw.js` | Offline cache (network first, so updates show up right away) |
 | `manifest.webmanifest` | Home-screen settings: full screen, landscape, icons |
 | `icons/` | App icons and favicon |

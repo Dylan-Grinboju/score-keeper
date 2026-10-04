@@ -72,6 +72,7 @@ function commit(change) {
 function addPoints(index, delta) {
   commit(players => { players[index].score += delta; });
   pulse(index, delta);
+  tick(delta > 0);
   navigator.vibrate?.(delta > 0 ? 10 : [10, 60, 10]);
 }
 
@@ -190,6 +191,31 @@ function syncFullscreen() {
   app.classList.toggle('is-fullscreen', on);
   controls.fullscreen.setAttribute('aria-label', label);
   controls.fullscreen.title = label;
+}
+
+// --- sound -----------------------------------------------------------------
+
+let audio = null;
+
+/** A short high tick for a point gained, a lower, longer tock for one taken away. */
+function tick(up) {
+  if (!window.AudioContext) return;
+  audio ??= new AudioContext();
+  // Audio starts suspended until the first tap, and iOS suspends it again in the background.
+  if (audio.state !== 'running') audio.resume().catch(() => {});
+  const [from, to, length] = up ? [1600, 1100, 0.045] : [600, 380, 0.09];
+  const t = audio.currentTime;
+  const tone = audio.createOscillator();
+  const volume = audio.createGain();
+  tone.type = 'triangle';
+  tone.frequency.setValueAtTime(from, t);
+  tone.frequency.exponentialRampToValueAtTime(to, t + length);
+  volume.gain.setValueAtTime(0.0001, t);
+  volume.gain.exponentialRampToValueAtTime(0.3, t + 0.002);
+  volume.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  tone.connect(volume).connect(audio.destination);
+  tone.start(t);
+  tone.stop(t + length);
 }
 
 // --- input -----------------------------------------------------------------
