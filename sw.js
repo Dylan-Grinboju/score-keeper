@@ -24,7 +24,10 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      // Cache Storage is shared by every app on this GitHub Pages origin.
+      .then(keys => Promise.all(keys
+        .filter(key => /^score-keeper-v\d+$/.test(key) && key !== CACHE)
+        .map(key => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -43,7 +46,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       })
-      .catch(() => caches.match(request, { ignoreSearch: true })
-        .then(cached => cached ?? (request.mode === 'navigate' ? caches.match('./') : Response.error()))),
+      .catch(() => caches.match(request, { cacheName: CACHE, ignoreSearch: true })
+        .then(cached => cached ?? (request.mode === 'navigate' ? caches.match('./', { cacheName: CACHE }) : Response.error()))),
   );
 });
